@@ -294,6 +294,7 @@ public struct GameView: View {
             }
         }
         return nil
+    }
 
     // MARK: - Action Panel (Toolbar + Notes menu)
 
