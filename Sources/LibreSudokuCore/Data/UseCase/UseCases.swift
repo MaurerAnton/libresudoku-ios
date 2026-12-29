@@ -135,7 +135,7 @@ public final class CreateBackupUseCase {
             appVersionName: snapshot.appVersionName,
             appVersionCode: snapshot.appVersionCode,
             backupSchemeVersion: backupSchemeVersion,
-            createdAt: Int64(snapshot.createdAt.timeIntervalSince1970),
+            createdAt: snapshot.createdAt,
             boards: snapshot.boards,
             folders: snapshot.folders,
             savedGames: snapshot.savedGames,

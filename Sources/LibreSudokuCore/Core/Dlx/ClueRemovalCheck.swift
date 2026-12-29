@@ -7,7 +7,7 @@ public final class ClueExchanges {
     private let n: Int
     private let units: [[Int]]
     private let owner: [Int]
-    private let cycles: [Int]
+    private var _cycles: [Int]
 
     public init(topology: Topology, known: [Int]) {
         self.topology = topology
@@ -22,9 +22,6 @@ public final class ClueExchanges {
             }
         }
         self.owner = ownerArr
-        var cyclesArr = [Int](repeating: 0, count: topology.cells * topology.n)
-        self.cycles = cyclesArr
-        // Build cycles in place
         var built = [Int](repeating: 0, count: topology.cells * topology.n)
         for a in 0..<topology.n {
             for b in (a + 1)..<topology.n {
@@ -37,11 +34,8 @@ public final class ClueExchanges {
                 )
             }
         }
-        cyclesArr = built
-        self._cycles = cyclesArr
+        self._cycles = built
     }
-
-    private var _cycles: [Int]
 
     private static func buildCycles(
         a: Int,
@@ -293,16 +287,16 @@ public final class ClueRemovalCheck {
     private let checkpoint: () -> Void
     private let known: [Int]
     private let units: [[Int]]
-    private let holes: [Int]
+    private var holes: [Int]
     private var holeCount: Int = 0
-    private let missing: [Int]
-    private let missingRows: [Int]
+    private var missing: [Int]
+    private var missingRows: [Int]
     private var exchanges: ClueExchanges?
     private var cover: AlternativeCoverSearch?
 
-    private let pending: [Int]
-    private let free: [Int]
-    private let alternatives: [Int]
+    private var pending: [Int]
+    private var free: [Int]
+    private var alternatives: [Int]
     private var unsolved: Int = 0
 
     public private(set) var nodes: Int64 = 0

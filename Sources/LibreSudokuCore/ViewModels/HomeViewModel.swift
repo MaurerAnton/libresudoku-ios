@@ -40,7 +40,7 @@ public final class HomeViewModel: ObservableObject {
 
     public func refresh() {
         if let results = try? database.getGameResults() {
-            winStreak = winStreak(results)
+            winStreak = LibreSudokuCore.winStreak(results)
         }
         lastGames = (try? database.getLastPlayable(limit: 5)) ?? []
     }

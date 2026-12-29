@@ -72,7 +72,7 @@ public final class ExploreFolderViewModel: ObservableObject {
         games = (try? database.getBoardsInFolderWithSaved(folderUid: folderUid)) ?? []
         folders = (try? database.getAllFolders()) ?? []
         if let results = try? database.getGameResults() {
-            winStreak = winStreak(results)
+            winStreak = LibreSudokuCore.winStreak(results)
         }
     }
 

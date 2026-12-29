@@ -103,7 +103,7 @@ public final class CreateSudokuViewModel: ObservableObject {
         guard currCell.row >= 0, currCell.col >= 0,
               currCell.row < gameBoard.count, currCell.col < gameBoard[currCell.row].count else { return }
         let existing = gameBoard[currCell.row][currCell.col].value
-        gameBoard = setValueCell(existing == number ? 0 : number)
+        gameBoard = setValueCell(value: existing == number ? 0 : number)
     }
 
     private func setValueCell(value: Int, row: Int? = nil, col: Int? = nil) -> [[Cell]] {

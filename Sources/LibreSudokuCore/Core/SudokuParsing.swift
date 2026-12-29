@@ -352,7 +352,7 @@ public final class UndoRedoManager {
 
 public extension Int64 {
     func formattedDurationString() -> String {
-        let totalSeconds = max(0, self)
+        let totalSeconds = Swift.max(Int64(0), self)
         let hours = totalSeconds / 3600
         let minutes = (totalSeconds % 3600) / 60
         let seconds = totalSeconds % 60
@@ -366,6 +366,6 @@ public extension Int64 {
 
 public extension TimeInterval {
     func formattedDurationString() -> String {
-        Int64(max(0, self)).formattedDurationString()
+        Int64(Swift.max(0, self)).formattedDurationString()
     }
 }

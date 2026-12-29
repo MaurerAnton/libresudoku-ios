@@ -115,7 +115,10 @@ public final class AppDatabase {
                 return
             }
             // Ensure board and Folder tables exist before migration
-            if try !tableExists("Folder") || try !tableExists("board") || try !tableExists("saved_game") {
+            let hasFolder = try tableExists("Folder")
+            let hasBoard = try tableExists("board")
+            let hasSavedGame = try tableExists("saved_game")
+            if !hasFolder || !hasBoard || !hasSavedGame {
                 try createFreshSchema()
                 try exec("COMMIT;")
                 return
@@ -811,7 +814,7 @@ public final class AppDatabase {
                     appVersionName: "1.0.0",
                     appVersionCode: 1,
                     backupSchemeVersion: backupSchemeVersion,
-                    createdAt: Date(),
+                    createdAt: Int64(Date().timeIntervalSince1970),
                     boards: try self.getAllBoards(),
                     folders: try self.getAllFolders(),
                     savedGames: try self.getAllSavedGames().map { $0.toBackup() },
@@ -849,7 +852,7 @@ public final class AppDatabase {
     // MARK: - Low-level SQLite helpers
 
     private func sync<T>(_ body: () throws -> T) rethrows -> T {
-        queue.sync {
+        try queue.sync {
             try body()
         }
     }
@@ -950,7 +953,13 @@ public final class AppDatabase {
     }
 
     private func col(_ stmt: OpaquePointer, _ name: String) -> Int32 {
-        sqlite3_column_index(stmt, name)
+        let count = sqlite3_column_count(stmt)
+        for i in 0..<count {
+            if let cName = sqlite3_column_name(stmt, i), String(cString: cName) == name {
+                return i
+            }
+        }
+        return -1
     }
 
     private func str(_ stmt: OpaquePointer, _ index: Int32) -> String {

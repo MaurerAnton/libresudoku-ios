@@ -73,11 +73,12 @@ public enum SudokuSolver {
     ) -> [Int] {
         switch result {
         case .success(let solution, let count):
-            return count == 1 ? solution : onError(.multipleSolutions)
+            if count == 1 { return solution }
+            switch onError(.multipleSolutions) {}
         case .impossible:
-            return onError(.noSolution)
+            switch onError(.noSolution) {}
         case .budgetExceeded:
-            return onError(.checkLimit)
+            switch onError(.checkLimit) {}
         }
     }
 }

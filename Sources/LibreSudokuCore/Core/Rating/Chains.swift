@@ -8,12 +8,12 @@ public enum ChainTechniques {
 
     public final class Buffers {
         public let literals: Int
-        public let stamp: [Int]
-        public let parent: [Int]
-        public let parentUnit: [Int]
-        public let depth: [Int]
-        public let queue: [Int]
-        public let weakPeers: [Int64]
+        public var stamp: [Int]
+        public var parent: [Int]
+        public var parentUnit: [Int]
+        public var depth: [Int]
+        public var queue: [Int]
+        public var weakPeers: [Int64]
 
         public init(n: Int) {
             let lits = 2 * n * n * n
