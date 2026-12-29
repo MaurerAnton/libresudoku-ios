@@ -1,0 +1,111 @@
+# SPDX-License-Identifier: GPL-3.0-only
+name: LibreSudoku
+options:
+  bundleIdPrefix: com.maureranton
+  deploymentTarget:
+    iOS: "16.0"
+  xcodeVersion: "16.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.10"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    ENABLE_TESTABILITY: YES
+    GENERATE_INFOPLIST_FILE: NO
+targets:
+  LibreSudokuCore:
+    type: library.static
+    platform: iOS
+    sources:
+      - path: Sources/LibreSudokuCore
+    dependencies:
+      - sdk: libsqlite3.tbd
+    settings:
+      base:
+        PRODUCT_MODULE_NAME: LibreSudokuCore
+        DEFINES_MODULE: YES
+        OTHER_LDFLAGS: "-lsqlite3"
+
+  LibreSudoku:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources/LibreSudokuApp
+      - path: Resources
+        optional: true
+    dependencies:
+      - target: LibreSudokuCore
+      - sdk: libsqlite3.tbd
+    info:
+      path: Config/Info.plist
+      properties:
+        CFBundleDisplayName: LibreSudoku
+        CFBundleShortVersionString: "1.0.0"
+        CFBundleVersion: "1"
+        LSRequiresIPhoneOS: true
+        ITSAppUsesNonExemptEncryption: false
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.maureranton.libresudoku
+        PRODUCT_NAME: LibreSudoku
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_FILE: Config/Info.plist
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGN_IDENTITY: ""
+
+  # Logic/Unit/Integration tests link ONLY LibreSudokuCore (no TEST_HOST) to avoid
+  # duplicate static-library class warnings and execute rapidly on Simulator.
+  # All models, engines, repositories, and ViewModels reside in LibreSudokuCore.
+  LibreSudokuTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests/LibreSudokuTests
+    dependencies:
+      - target: LibreSudokuCore
+      - sdk: libsqlite3.tbd
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.maureranton.libresudoku.tests
+        GENERATE_INFOPLIST_FILE: YES
+
+  LibreSudokuUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests/LibreSudokuUITests
+    dependencies:
+      - target: LibreSudoku
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.maureranton.libresudoku.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: LibreSudoku
+
+schemes:
+  LibreSudoku:
+    build:
+      targets:
+        LibreSudokuCore: all
+        LibreSudoku: all
+        LibreSudokuTests: [test]
+        LibreSudokuUITests: [test]
+    test:
+      gatherCoverageData: true
+      targets:
+        - name: LibreSudokuTests
+        - name: LibreSudokuUITests

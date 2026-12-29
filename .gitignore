@@ -1,0 +1,11 @@
+DerivedData/
+build-ios/
+build-test/
+.build/
+.swiftpm/
+*.xcodeproj/
+xcuserdata/
+*.xcresult
+.DS_Store
+__pycache__/
+*.pyc

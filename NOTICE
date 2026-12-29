@@ -1,0 +1,35 @@
+LibreSudoku iOS - Native iOS Port
+=================================
+
+This repository is a native Swift + SwiftUI + SQLite3 iOS port of LibreSudoku
+(kaajjo/LibreSudoku) by kaajjo and LibreSudoku contributors.
+
+Upstream Repository:
+  https://github.com/kaajjo/LibreSudoku
+
+Upstream Authors & Contributors:
+  kaajjo and LibreSudoku contributors
+
+Ported Upstream Commit:
+  cc7730c991fbe0ec663e9e858b3eb35fa621b786 (short: cc7730c)
+
+Original License:
+  GNU General Public License v3.0 or later (GPL-3.0-or-later)
+
+Target License:
+  GNU General Public License v3.0 only (GPL-3.0-only)
+
+iOS Port Author:
+  Anton Maurer <280889559+MaurerAnton@users.noreply.github.com>
+  Repository: https://github.com/MaurerAnton/libresudoku-ios
+
+This iOS port faithfully preserves LibreSudoku's full Sudoku domain engine
+(DLX exact-cover solver and generator, clue removal checks, Killer Sudoku cage
+generator and cage logic, full logical rating engine with 35 techniques across
+singles, basic, advanced, chains, and ALS-XZ, step-by-step SmartHintEngine
+with visual walkthrough guides and forcing chains), SQLite3 database schema and
+migrations (v7 to v8), version 1-3 JSON backup/restore format, file importers
+(.sdm, OpenSudoku XML v1-v3, Sudoku 10'000 XML, OpenSudoku v4 JSON/gzip),
+LibreSudoku puzzle share codec and QR sharing, folders, custom puzzle creator,
+interactive tutorials, statistics/records/history, and comprehensive appearance
+and gameplay settings with Material Monet-style palette generation.
