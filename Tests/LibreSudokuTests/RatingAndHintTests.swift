@@ -121,8 +121,8 @@ final class RatingAndHintTests: XCTestCase {
             type: .default9x9,
             board: board,
             solution: solved,
-            selected: Cell(0, 2),
-            settings: HintSettings(checkWrongValue: true)
+            settings: HintSettings(checkWrongValue: true),
+            selected: Cell(0, 2)
         )
         guard let corr = hint as? SmartHintCorrection else {
             XCTFail("Expected correction, got \(hint)")
@@ -160,7 +160,7 @@ final class RatingAndHintTests: XCTestCase {
     func testCageCombinationsAndCageConflict() throws {
         // 6x6 killer cage sum test
         let solution6 = "123456456123231564645231312645564312".map { Int(String($0))! }
-        let cells6 = (0..<6).map { r in (0..<6).map { c in Cell(r, c, value: solution6[r * 6 + c]) } }
+        let _ = (0..<6).map { r in (0..<6).map { c in Cell(r, c, value: solution6[r * 6 + c]) } }
         let cage = Cage(
             id: 0,
             sum: solution6[0] + solution6[1],
@@ -209,8 +209,8 @@ final class RatingAndHintTests: XCTestCase {
             type: .default9x9,
             board: board,
             solution: solved,
-            selected: Cell(0, 2),
-            settings: HintSettings(level: .chains, checkWrongValue: true)
+            settings: HintSettings(checkWrongValue: true, level: .chains),
+            selected: Cell(0, 2)
         )
         guard let corr = hint as? SmartHintCorrection else {
             XCTFail("Expected correction")
