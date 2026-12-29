@@ -161,7 +161,11 @@ public final class LogicalRater {
             try control.check()
             let startOperations = control.operations
             let startChecks = control.checks
-            if stalled.isEmpty || observer != nil || !(try control.replay(prefixOperations: pass.prefixOperations, prefixChecks: pass.prefixChecks)) {
+            var shouldReplay = stalled.isEmpty || observer != nil
+            if !shouldReplay {
+                shouldReplay = try !control.replay(prefixOperations: pass.prefixOperations, prefixChecks: pass.prefixChecks)
+            }
+            if shouldReplay {
                 if !state.initialize(input) {
                     return .invalidInput(reason: "Conflicting givens")
                 }
@@ -225,7 +229,7 @@ public final class LogicalRater {
             let idx = Technique.allCases.firstIndex(of: technique) ?? 0
             pass.counts[idx] += 1
             pass.effortScore += RatingPolicy.weight(technique)
-            pass.techniqueFloor = RatingPolicy.stronger(pass.techniqueFloor, technique.tier)
+            pass.techniqueFloor = RatingPolicy.stronger(pass.techniqueFloor, next: technique.tier)
         }
     }
 

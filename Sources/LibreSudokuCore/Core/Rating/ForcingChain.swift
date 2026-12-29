@@ -51,7 +51,10 @@ public enum ForcingChains {
                             shortest = depth
                             break
                         }
-                        if depth + 1 == shortest || (try BasicTechniques.applySingle(trial, hidden: true)) == nil {
+                        if depth + 1 == shortest {
+                            break
+                        }
+                        guard try BasicTechniques.applySingle(trial, hidden: true) != nil else {
                             break
                         }
                         depth += 1

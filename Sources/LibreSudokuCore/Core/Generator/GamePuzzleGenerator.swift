@@ -210,7 +210,7 @@ public final class ClassicPuzzleController {
         }
 
         let skipSingles = RatingPolicy.canSkipSingles(
-            geometry: ClassicGameTypes.geometryOf(type),
+            geometry: try ClassicGameTypes.geometryOf(type),
             maxHoles: range.upperBound,
             target: targetDifficulty,
             exposeSimple: exposeSimple

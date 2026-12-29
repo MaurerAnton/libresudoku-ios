@@ -56,7 +56,7 @@ public final class HintGuideBuilder {
     public func place(_ c: Candidate, board: BoardHint) -> HintFrame {
         HintFrame(
             text: "Place \(digit(c.value)) in \(cellName(c.cell)).",
-            board: board.copy(placement: c, focus: [])
+            board: board.copy(focus: [], placement: c)
         )
     }
 
@@ -122,8 +122,8 @@ public final class HintGuideBuilder {
                 board: BoardHint(
                     region: Set(peers),
                     support: Set(occupied).subtracting([target]),
-                    mistake: target,
-                    focus: [blockedCell]
+                    focus: [blockedCell],
+                    mistake: target
                 )
             )
         case .noPosition(let unit, let missingVal):
@@ -135,8 +135,8 @@ public final class HintGuideBuilder {
                 text: "Keeping \(digit(wrongVal)) in \(cellName(target)) leaves no place for \(digit(missingVal)) \(unitName(region)). The cells marked with a cross would repeat \(digit(missingVal)).",
                 board: look.copy(
                     support: Set(occupied).subtracting([target]),
-                    mistake: target,
-                    blocked: Set(empty)
+                    blocked: Set(empty),
+                    mistake: target
                 )
             )
         case .none:
@@ -197,9 +197,9 @@ public final class HintGuideBuilder {
             return HintFrame(
                 text: "Rule out \(digitsList(sortedDigits)) in \(cellName(target)) to avoid a repeat \(unitName(u)).",
                 board: BoardHint(
-                    focus: [target],
                     region: Set(topology.units[u]),
-                    support: Set(group)
+                    support: Set(group),
+                    focus: [target]
                 ),
                 title: "Why this number cannot go here"
             )
@@ -236,9 +236,9 @@ public final class HintGuideBuilder {
             board: BoardHint(
                 focus: [target],
                 candidates: Set(possible.map { Candidate(target, $0) }),
+                isolatedDigit: possible.count == 1 ? possible.first : nil,
                 primary: Set(remaining.map { Candidate(target, $0) }),
-                removals: Set(earlier.map { Candidate(target, $0) }),
-                isolatedDigit: possible.count == 1 ? possible.first : nil
+                removals: Set(earlier.map { Candidate(target, $0) })
             ),
             title: "Remaining candidates"
         )
@@ -275,9 +275,9 @@ public final class HintGuideBuilder {
                 region: Set(cage.cells),
                 focus: [target],
                 candidates: cage.candidates.union(before),
+                isolatedDigit: (last && before.count == 1) ? cage.remaining : nil,
                 primary: valid,
-                removals: before.subtracting(valid),
-                isolatedDigit: (last && before.count == 1) ? cage.remaining : nil
+                removals: before.subtracting(valid)
             ),
             title: "Cage sum"
         )
@@ -396,10 +396,10 @@ public final class HintGuideBuilder {
 
     private func deduction(_ hint: SmartHintDeduction) -> HintGuide {
         if let cageStep = hint.step as? CageStep {
-            return cageGuide(hint: hint, step: cageStep)
+            return cageGuide(hint, cageStep)
         }
         if let forcing = hint.step as? ForcingChain {
-            return forcingGuide(hint: hint, proof: forcing, move: elimination(hint, board: BoardHint()))
+            return forcingGuide(hint, proof: forcing, move: elimination(hint, board: BoardHint()))
         }
         guard let step = hint.step as? LogicalStep else { return lookGuide }
         if hint.placement != nil && step.technique != .aic, let p = hint.placement {
@@ -510,8 +510,8 @@ public final class HintGuideBuilder {
             return HintFrame(
                 text: explanation,
                 board: board.copy(
-                    candidates: cageStep.candidates.union(candidates),
                     focus: affected,
+                    candidates: cageStep.candidates.union(candidates),
                     removals: Set(hint.removals)
                 )
             )
@@ -520,8 +520,8 @@ public final class HintGuideBuilder {
             return HintFrame(
                 text: explanation,
                 board: BoardHint(
-                    candidates: Set(hint.removals),
                     focus: affected,
+                    candidates: Set(hint.removals),
                     isolatedDigit: forcing.assumption.value,
                     removals: Set(hint.removals)
                 )
@@ -538,13 +538,13 @@ public final class HintGuideBuilder {
             return HintFrame(
                 text: explanation,
                 board: BoardHint(
+                    focus: affected,
                     candidates: endpoints.union(hint.removals),
                     isolatedDigit: iso,
                     primary: endpoints.intersection(board.primary),
                     secondary: endpoints.intersection(board.secondary),
-                    focus: affected,
-                    removals: Set(hint.removals),
-                    links: weak
+                    links: weak,
+                    removals: Set(hint.removals)
                 )
             )
         }
@@ -584,10 +584,10 @@ public final class HintGuideBuilder {
             text: explanation,
             board: board.copy(
                 region: reviewing ? board.region : lines,
-                candidates: board.candidates.union(candidates),
-                removals: Set(hint.removals),
                 focus: affected,
-                links: links
+                candidates: board.candidates.union(candidates),
+                links: links,
+                removals: Set(hint.removals),
             )
         )
     }
@@ -726,10 +726,10 @@ public final class HintGuideBuilder {
             support: Set(support),
             focus: conflict,
             candidates: candidates,
+            isolatedDigit: step.symbols.count == 1 ? step.symbols.first : nil,
             primary: primary,
             secondary: secondary,
-            links: step.links,
-            isolatedDigit: step.symbols.count == 1 ? step.symbols.first : nil
+            links: step.links
         )
     }
 
@@ -953,11 +953,11 @@ public final class HintGuideBuilder {
                     text: text,
                     board: BoardHint(
                         region: covers,
+                        focus: [start.cell],
                         candidates: corners.union(fins),
                         isolatedDigit: step.value,
-                        focus: [start.cell],
-                        secondary: fins,
                         primary: [start, forced],
+                        secondary: fins,
                         removals: corners.subtracting([start, forced]).union(fins)
                     ),
                     title: "Testing a possibility"
@@ -1023,11 +1023,11 @@ public final class HintGuideBuilder {
                 board: BoardHint(
                     region: Set(topology.units[box]).union(topology.units[remainingLine]),
                     candidates: pair.union(inside),
-                    secondary: [p],
-                    removals: blocked.union([q]),
+                    isolatedDigit: step.value,
                     primary: inside.subtracting(blocked),
+                    secondary: [p],
                     links: step.links,
-                    isolatedDigit: step.value
+                    removals: blocked.union([q])
                 ),
                 title: "Testing a possibility"
             ),
@@ -1036,10 +1036,10 @@ public final class HintGuideBuilder {
                 board: BoardHint(
                     region: Set(topology.units[otherLine]),
                     candidates: pair,
+                    isolatedDigit: step.value,
                     secondary: [q],
-                    removals: [p],
                     links: step.links,
-                    isolatedDigit: step.value
+                    removals: [p]
                 ),
                 title: "Testing a possibility"
             ),
@@ -1058,10 +1058,10 @@ public final class HintGuideBuilder {
                 board: BoardHint(
                     region: Set(topology.units[shared]),
                     candidates: [assumption, blocked, forced],
-                    secondary: [assumption],
-                    removals: [blocked],
                     primary: [forced],
-                    links: [InferenceLink(from: assumption, to: blocked, kind: .weak, unit: shared)]
+                    secondary: [assumption],
+                    links: [InferenceLink(from: assumption, to: blocked, kind: .weak, unit: shared)],
+                    removals: [blocked]
                 ),
                 title: "Testing a possibility"
             )
@@ -1079,8 +1079,8 @@ public final class HintGuideBuilder {
                         board: BoardHint(
                             region: Set(support),
                             candidates: [assumption],
-                            secondary: [assumption],
-                            isolatedDigit: common
+                            isolatedDigit: common,
+                            secondary: [assumption]
                         ),
                         title: "Testing a possibility"
                     )
@@ -1132,9 +1132,9 @@ public final class HintGuideBuilder {
                 board: BoardHint(
                     region: Set(topology.units[step.units[index]]),
                     support: Set(positions),
+                    candidates: group,
                     primary: group.intersection(board.primary),
                     secondary: group.intersection(board.secondary),
-                    candidates: group,
                     removals: Set(excluded)
                 ),
                 title: "Almost locked sets"
@@ -1198,8 +1198,8 @@ public final class HintGuideBuilder {
                     candidates: [from, to],
                     isolatedDigit: from.value == to.value ? from.value : nil,
                     primary: [strong ? to : from],
-                    removals: [strong ? from : to],
-                    links: [link]
+                    links: [link],
+                    removals: [strong ? from : to]
                 )
             )
         }
@@ -1304,7 +1304,7 @@ public final class HintGuideBuilder {
                 ),
                 move: HintFrame(
                     text: "\(placement.value) + \(other.value) = \(step.remaining). Place \(digit(placement.value)) in \(cellName(placement.cell)).",
-                    board: reasonBoard.copy(placement: placement, primary: [other])
+                    board: reasonBoard.copy(primary: [other], placement: placement)
                 ),
                 action: "Place number"
             )
@@ -1355,9 +1355,9 @@ public final class HintGuideBuilder {
             board: BoardHint(
                 region: Set(step.cells),
                 support: support,
+                focus: placement.map { [$0.cell] } ?? [],
                 candidates: step.candidates,
-                primary: step.viable,
-                focus: placement.map { [$0.cell] } ?? []
+                primary: step.viable
             )
         )
     }
@@ -1367,8 +1367,8 @@ public final class HintGuideBuilder {
         let cands = Set(hint.candidates[target].map { Candidate(target, $0) })
         let pages = forcingPages(proof, candidates: hint.candidates)
         let lastPage = pages.last ?? HintFrame(text: "", board: BoardHint(
-            candidates: cands,
-            focus: [target]
+            focus: [target],
+            candidates: cands
         ))
         return HintGuide(
             title: "Forcing chain",
@@ -1411,8 +1411,8 @@ public final class HintGuideBuilder {
         func overlay() -> BoardHint {
             let cands = entered ? Set(placed.filter { $0 != assumed }) : placedSet
             return BoardHint(
-                hypothetical: true,
                 candidates: cands,
+                hypothetical: true,
                 secondary: entered ? [] : [assumed],
                 mistake: entered ? assumed.cell : nil
             )
@@ -1435,7 +1435,7 @@ public final class HintGuideBuilder {
             guard let forced = step.placements.first else { continue }
             placed.append(forced)
             placedSet.insert(forced)
-            let current = overlay().copy(primary: [forced], focus: [forced.cell])
+            let current = overlay().copy(focus: [forced.cell], primary: [forced])
             if let group = step.units.first {
                 let region = Set(topology.units[group])
                 let before = region.filter { candidates[$0].contains(forced.value) }.sorted()

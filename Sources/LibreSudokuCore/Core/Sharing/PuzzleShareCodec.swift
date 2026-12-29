@@ -76,7 +76,7 @@ public struct SharedCages: Equatable, Sendable {
             throw IllegalArgumentException("Uncovered board cells")
         }
         let links = linksFor(size: size, owners: owners)
-        let components = components(size: size, links: links)
+        let components = try SharedCages.components(size: size, links: links)
         guard Set(components).count == cages.count else {
             throw IllegalArgumentException("Disconnected cages")
         }
@@ -173,7 +173,7 @@ public enum PuzzleShareCodec {
     private static let parser = SudokuParser()
     private static let parserLock = NSLock()
 
-    public static func encode(board: SudokuBoard, checkpoint: () -> Void = {}) throws -> String {
+    public static func encode(board: SudokuBoard, checkpoint: @escaping () -> Void = {}) throws -> String {
         guard let variant = variants.first(where: { $0.type == board.type }) else {
             throw IllegalArgumentException("Unsupported board type \(board.type)")
         }
@@ -271,7 +271,7 @@ public enum PuzzleShareCodec {
         return variant.prefix + payload
     }
 
-    public static func decode(uri: String, checkpoint: () -> Void = {}) throws -> SudokuBoard {
+    public static func decode(uri: String, checkpoint: @escaping () -> Void = {}) throws -> SudokuBoard {
         guard uri.count <= maxURILength else {
             throw IllegalArgumentException("URI exceeds maximum length")
         }
@@ -422,7 +422,7 @@ public enum PuzzleShareCodec {
         }
     }
 
-    private static func solve(variant: Variant, givens: [Int], check: () -> Void) throws -> [Int] {
+    private static func solve(variant: Variant, givens: [Int], check: @escaping () -> Void) throws -> [Int] {
         guard givens.contains(0) && givens.contains(where: { $0 != 0 }) else {
             throw IllegalArgumentException("Puzzle must have givens and empty cells")
         }

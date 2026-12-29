@@ -143,7 +143,7 @@ public final class AlternativeCoverSearch {
         self.masks = [Int](repeating: 0, count: 4 * topology.cells)
         var orig = [Bool](repeating: false, count: layout.columns.count)
         for cell in known.indices {
-            orig[firstNode(cell: cell, choices: known[cell])] = true
+            orig[AlternativeCoverSearch.firstNode(cell, known[cell], n)] = true
         }
         self.original = orig
         self.displaced = [Int](repeating: 0, count: topology.cells)
@@ -151,8 +151,12 @@ public final class AlternativeCoverSearch {
         self.queue = [Int](repeating: 0, count: 4 * topology.cells + 1)
     }
 
-    private func firstNode(cell: Int, choices: Int) -> Int {
+    private static func firstNode(_ cell: Int, _ choices: Int, _ n: Int) -> Int {
         (cell * n + choices.trailingZeroBitCount) * 4
+    }
+
+    private func firstNode(cell: Int, choices: Int) -> Int {
+        AlternativeCoverSearch.firstNode(cell, choices, n)
     }
 
     public func exists(cell: Int, empty: [Int], count: Int, free: [Int]) throws -> Bool {
