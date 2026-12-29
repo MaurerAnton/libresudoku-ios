@@ -38,6 +38,7 @@ public enum GzipDecompressor {
         guard initStatus == COMPRESSION_STATUS_OK else { return nil }
         defer { compression_stream_destroy(stream) }
 
+        let capacity = destination.count
         let result: Data? = payload.withUnsafeBytes { srcRaw in
             guard let srcBase = srcRaw.bindMemory(to: UInt8.self).baseAddress else { return nil }
             stream.pointee.src_ptr = srcBase
@@ -47,12 +48,14 @@ public enum GzipDecompressor {
                 let produced: Int = destination.withUnsafeMutableBytes { dstRaw in
                     guard let dstBase = dstRaw.bindMemory(to: UInt8.self).baseAddress else { return 0 }
                     stream.pointee.dst_ptr = dstBase
-                    stream.pointee.dst_size = destination.count
+                    stream.pointee.dst_size = capacity
                     status = compression_stream_process(stream, Int32(COMPRESSION_STREAM_FINALIZE.rawValue))
-                    return destination.count - stream.pointee.dst_size
+                    return capacity - stream.pointee.dst_size
                 }
                 if produced > 0 {
-                    streamPtr.append(destination, length: produced)
+                    destination.withUnsafeBytes { ptr in
+                        streamPtr.append(ptr.baseAddress!, length: produced)
+                    }
                 }
             } while status == COMPRESSION_STATUS_OK
             return status == COMPRESSION_STATUS_END ? (streamPtr as Data) : nil
