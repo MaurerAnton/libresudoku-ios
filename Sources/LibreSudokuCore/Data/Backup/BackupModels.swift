@@ -170,7 +170,7 @@ public struct BackupFile<T: Codable & Sendable>: Codable, Sendable {
     public init(
         appVersionName: String,
         appVersionCode: Int,
-        backupSchemeVersion: Int = backupSchemeVersion,
+        backupSchemeVersion: Int = 3,
         createdAt: Int64,
         boards: [SudokuBoard],
         folders: [Folder] = [],

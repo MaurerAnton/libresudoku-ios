@@ -79,6 +79,21 @@ public struct HintSession: Equatable, Sendable {
         self.result = result
         self.cage = cage
     }
+
+    public static func == (lhs: HintSession, rhs: HintSession) -> Bool {
+        guard lhs.cage == rhs.cage else { return false }
+        return hintsEqual(lhs.result, rhs.result)
+    }
+
+    private static func hintsEqual(_ a: SmartHint?, _ b: SmartHint?) -> Bool {
+        switch (a, b) {
+        case (nil, nil): return true
+        case (let x as SmartHintCorrection, let y as SmartHintCorrection): return x == y
+        case (let x as SmartHintDeduction, let y as SmartHintDeduction): return x == y
+        case (let x as SmartHintUnavailable, let y as SmartHintUnavailable): return x == y
+        default: return false
+        }
+    }
 }
 
 public struct GameUiState: Sendable {

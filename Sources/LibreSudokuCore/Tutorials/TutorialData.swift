@@ -90,8 +90,8 @@ public enum TutorialsData {
         let page4 = TutorialPage(
             text: "The first mistake is two 2s in the sixth box. Remember the rule that there can't be double values in a box? The second mistake is the number 6 in row 2, column 8 (R2C8), because there is already a 6 in that column (R5C8)",
             boardCells: cells,
-            mistake: Set([4 * 9 + 6, 4 * 9 + 8, 1 * 9 + 7, 4 * 9 + 7]),
-            region: Set((3...5).flatMap { r in (6...8).map { c in r * 9 + c } })
+            region: Set((3...5).flatMap { r in (6...8).map { c in r * 9 + c } }),
+            mistake: Set([4 * 9 + 6, 4 * 9 + 8, 1 * 9 + 7, 4 * 9 + 7])
         )
         return [page1, page2, page3, page4]
     }()
